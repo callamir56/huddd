@@ -135,6 +135,8 @@ local function startProgress(message, length, options)
     return true
 end
 
+HUD.progress = startProgress
+
 local function cancelProgress()
     finishProgress(false)
 end

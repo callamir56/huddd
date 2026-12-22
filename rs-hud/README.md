@@ -5,23 +5,26 @@
 یک HUD برای **ESX Legacy** که از صفر نوشته شده است:
 
 - وضعیت بازیکن: جان، زره، گرسنگی، تشنگی، استقامت، اکسیژن، الکل و صدا
+- **گرسنگی و تشنگی داخلی**، بدون نیاز به `esx_status` و `esx_basicneeds`
+- **مپ مربعی با گوشه‌های گرد** که همیشه روشن است، با نام خیابان و قطب‌نما بالای آن و حلقه‌های وضعیت زیر آن
+- کارت سرور با آیدی بازیکن، پول نقد، حساب بانکی، شغل، و سلاح و تعداد تیر
 - سرعت‌سنج با دور موتور، دنده، سوخت، چراغ، قفل و کمربند ایمنی
-- قطب‌نما و نام خیابان، مینی‌مپ مربعی و کارت سرور
 - اعلان‌ها و نوار پیشرفت (با `bridge/` برای `ESX.ShowNotification` و `ESX.Progressbar`)
 - پنل تنظیمات داخل بازی برای هر بازیکن، به فارسی و انگلیسی
 
 ## نصب
 
-1. پوشه‌ی `rs-hud` را داخل `resources` سرور کپی کنید. اسم پوشه همان `rs-hud` بماند.
-2. HUDهای دیگر (مثل `esx_hud`) را حذف کنید.
-3. برای گرسنگی و تشنگی `esx_status` و `esx_basicneeds` را نگه دارید و در `esx_status/config.lua` مقدار `Config.Display = false` باشد.
-4. اگر می‌خواهید اعلان‌ها و نوار پیشرفت خود ESX (`ESX.ShowNotification` و `ESX.Progressbar`) هم با این ظاهر نمایش داده شوند، پوشه‌های `esx_notify` و `esx_progressbar` را در `[core]` با دو پوشه‌ی هم‌نام از `bridge/` در همین ریپو جایگزین کنید. آن‌ها را فقط پاک نکنید، چون ESX خطا می‌دهد. اگر دست نزنید، اعلان‌های ESX مثل قبل کار می‌کنند.
-5. در `server.cfg` بعد از `es_extended` این خط‌ها را بگذارید:
+۱. پوشه‌ی `rs-hud` را داخل `resources` سرور کپی کنید. اسم پوشه همان `rs-hud` بماند.
+
+۲. HUDهای دیگر (مثل `esx_hud`) را حذف کنید.
+
+۳. `esx_status` و `esx_basicneeds` را خاموش کنید، چون گرسنگی و تشنگی را خود rs-hud انجام می‌دهد. اگر `server.cfg` کل یک پوشه را با یک خط روشن می‌کند (مثل `ensure [esx_addons]`)، پوشه‌ی این دو را از `resources` بیرون ببرید.
+
+۴. در `server.cfg`، بعد از `es_extended` (و `ox_inventory` و `pma-voice` اگر دارید):
 
 <div dir="ltr">
 
 ```cfg
-ensure esx_status
 ensure rs-hud
 # needed to fly through the windscreen without a seatbelt
 setr game_enableFlyThroughWindscreen true
@@ -29,7 +32,25 @@ setr game_enableFlyThroughWindscreen true
 
 </div>
 
-6. در `config.lua` نام سرور (`Config.ServerName`)، دیسکورد (`Config.Discord`) و لوگو (`Config.Logo`) را عوض کنید. برای فارسی `Config.Locale = 'fa'` بگذارید.
+۵. در `config.lua` نام سرور (`Config.ServerName`)، دیسکورد (`Config.Discord`)، لوگو (`Config.Logo`) و واحد پول (`Config.Currency`) را تنظیم کنید. برای فارسی `Config.Locale = 'fa'` بگذارید.
+
+۶. اختیاری: برای این‌که اعلان‌ها و نوار پیشرفت خود ESX هم با همین ظاهر دیده شوند، پوشه‌های `esx_notify` و `esx_progressbar` را در `[core]` با دو پوشه‌ی هم‌نام از `bridge/` جایگزین کنید. آن‌ها را فقط پاک نکنید، چون ESX خطا می‌دهد.
+
+## گرسنگی و تشنگی
+
+- از ۱۰۰٪ تا صفر: گرسنگی ۱۵۰ دقیقه و تشنگی ۱۲۰ دقیقه. زیر ۱۵٪ هشدار می‌آید و روی صفر، جان کم‌کم کم می‌شود.
+- مقدار هر کاراکتر در متادیتای ESX ذخیره می‌شود و به تغییر دیتابیس نیازی نیست. کاراکترهای قبلی بار اول با ۱۰۰٪ شروع می‌کنند.
+- **با `ox_inventory`:** آیتم‌هایی که در `data/items.lua` مقدار `client.status` دارند (مثل `water` و `burger`) خودشان کار می‌کنند.
+- **نان، آب و خوراکی‌های دیگر:** `bread` و `water` از قبل در `Config.Needs.items` هستند. خوراکی‌های دیگرِ سرورتان را هم همان‌جا اضافه کنید. آیتم باید در اینونتوری سرور تعریف شده باشد.
+- `/heal` (فقط ادمین) و دکمه‌ی heal در txAdmin جان، غذا و آب را پر می‌کنند.
+- اگر اسکریپتی `esx_status` را به‌عنوان dependency می‌خواهد، پوشه‌ی `bridge/esx_status` را **به‌جای** `esx_status` اصلی در `resources` بگذارید و `ensure esx_status` را قبل از آن اسکریپت قرار دهید.
+- اگر `esx_status` اصلی را روشن نگه دارید (مثلاً برای اثر مستی در `esx_optionalneeds`)، گرسنگی داخلی خودش خاموش می‌شود و HUD مقادیر `esx_status` را نشان می‌دهد. در آن حالت `esx_basicneeds` را هم نگه دارید و در `esx_status/config.lua` مقدار `Config.Display = false` بگذارید.
+
+## مپ
+
+- `Config.Minimap.show`: مقدار `'always'` (همیشه)، `'vehicle'` (فقط در ماشین) یا `'never'`.
+- اگر نام خیابان یا حلقه‌ها در صفحه‌ی شما دقیقاً کنار مپ نبودند، `Config.Minimap.nudge` را کمی تغییر دهید.
+- وقتی بازیکن دستبند دارد، مپ مخفی می‌شود. اگر اسکریپت دیگری باید مپ و HUD را مخفی کند، از `exports['rs-hud']:ToggleHud(false)` استفاده کند.
 
 ## کلیدها و دستورها
 
@@ -37,6 +58,7 @@ setr game_enableFlyThroughWindscreen true
 |---|---|
 | `/hud` | پنل تنظیمات |
 | `/togglehud` | مخفی یا نمایش دادن HUD |
+| `/heal` | پر کردن جان، غذا و آب (ادمین) |
 | `B` | بستن و باز کردن کمربند |
 | `X` | لغو نوار پیشرفت |
 
@@ -62,6 +84,9 @@ local belted = exports['rs-hud']:IsSeatbeltOn()
 
 -- server
 TriggerClientEvent('rs-hud:notify', source, 'error', 'پول کافی ندارید', 5000)
+
+-- hunger / thirst, same events as esx_status (1000000 = 100%)
+TriggerEvent('esx_status:add', source, 'hunger', 200000)
 ```
 
 </div>
@@ -71,6 +96,7 @@ TriggerClientEvent('rs-hud:notify', source, 'error', 'پول کافی نداری
 - اگر اسکریپت دیگری کمربند دارد (مثل `esx_cruisecontrol`)، `Config.Seatbelt.enabled = false` بگذارید.
 - سوخت از `ox_fuel`، `LegacyFuel`، `cdn-fuel` یا `okokGasStation` خوانده می‌شود و اگر هیچ‌کدام نباشد، از خود بازی.
 - حلقه‌ی صدا سطح فاصله‌ی `pma-voice` را نشان می‌دهد.
+- برای مخفی شدن زره روی ۰٪ و استقامت روی ۱۰۰٪، `Config.HideIdleStats = true` بگذارید.
 
 ## دیدن HUD در مرورگر
 
@@ -78,7 +104,7 @@ TriggerClientEvent('rs-hud:notify', source, 'error', 'پول کافی نداری
 
 ## وضعیت تست
 
-رابط کاربری در مرورگر Chromium و اسکریپت‌های Lua با یک FiveM شبیه‌سازی‌شده تست شده‌اند. **هنوز روی سرور واقعی FiveM تست نشده است.** مینی‌مپ مربعی، پوشه‌های `bridge` و پرت‌شدن از شیشه را حتماً داخل بازی بررسی کنید.
+رابط کاربری در مرورگر Chromium و اسکریپت‌های Lua (کلاینت و سرور) با یک FiveM شبیه‌سازی‌شده تست شده‌اند. **هنوز روی سرور واقعی FiveM تست نشده است.** داخل بازی حتماً این‌ها را بررسی کنید: جای مپ و گوشه‌های گرد آن، خوردن آیتم‌ها، کم شدن جان با گرسنگی، پوشه‌های `bridge` و پرت‌شدن از شیشه.
 
 ## منابع
 

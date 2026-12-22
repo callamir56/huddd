@@ -9,7 +9,8 @@ HUD = {
     settingsOpen = false,
     visible = false,
     inVehicle = false,    -- kept up to date by client/vehicle.lua
-    needs = {},           -- hunger / thirst / drunk in percent, from esx_status
+    needs = {},           -- hunger / thirst / drunk in percent
+    builtinNeeds = false, -- true once server/needs.lua sends hunger and thirst
     settings = nil,
 }
 
@@ -71,6 +72,7 @@ local function defaultSettings()
     local settings = {
         units = Config.Defaults.units == 'mph' and 'mph' or 'kmh',
         card = Config.Defaults.card ~= false,
+        info = Config.Defaults.info ~= false,
         location = Config.Defaults.location ~= false,
         lowOnly = Config.Defaults.lowOnly == true,
         colors = {},
@@ -85,7 +87,7 @@ local function mergeSettings(saved)
     if type(saved) ~= 'table' then return settings end
 
     if saved.units == 'kmh' or saved.units == 'mph' then settings.units = saved.units end
-    for _, key in ipairs({ 'card', 'location', 'lowOnly' }) do
+    for _, key in ipairs({ 'card', 'info', 'location', 'lowOnly' }) do
         if type(saved[key]) == 'boolean' then settings[key] = saved[key] end
     end
     if type(saved.colors) == 'table' then
@@ -176,9 +178,11 @@ local function readStatus()
     return status
 end
 
-local function readSafeZone()
+local function readLayout()
+    local layout = HUD.mapRect()
     -- percent of the screen kept free on each side
-    return { safe = math.floor((1.0 - GetSafeZoneSize()) * 5000 + 0.5) / 100 }
+    layout.safe = math.floor((1.0 - GetSafeZoneSize()) * 5000 + 0.5) / 100
+    return layout
 end
 
 CreateThread(function()
@@ -189,7 +193,7 @@ CreateThread(function()
             if HUD.loaded then
                 wait = 200
                 if HUD.visible then
-                    HUD.push('layout', readSafeZone())
+                    HUD.push('layout', readLayout())
                     HUD.push('status', readStatus())
                 end
                 HUD.updateRadar()
@@ -200,6 +204,7 @@ CreateThread(function()
 end)
 
 AddEventHandler('esx_status:onTick', function(statuses)
+    if HUD.builtinNeeds then return end
     for i = 1, #statuses do
         local status = statuses[i]
         local name = status.name
@@ -241,6 +246,7 @@ end)
 RegisterNetEvent('esx:onPlayerLogout', function()
     HUD.loaded = false
     HUD.needs = {}
+    HUD.builtinNeeds = false
     if HUD.settingsOpen then HUD.closeSettings() end
     HUD.updateVisibility()
     DisplayRadar(false)
@@ -267,6 +273,8 @@ RegisterNUICallback('uiReady', function(_, cb)
         defaults = defaultSettings(),
         lowThreshold = Config.Defaults.lowThreshold,
         cancelKey = Config.ProgressCancelKey,
+        currency = Config.Currency,
+        hideIdle = Config.HideIdleStats == true,
     })
     HUD.resync()
     HUD.updateVisibility()

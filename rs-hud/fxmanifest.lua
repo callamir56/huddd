@@ -3,8 +3,8 @@ game 'gta5'
 lua54 'yes'
 
 name 'rs-hud'
-description 'HUD for ESX Legacy: status, speedometer, seatbelt, location, notifications and progress bar'
-version '1.0.0'
+description 'HUD for ESX Legacy: status, hunger and thirst, map, player info, speedometer, notifications and progress bar'
+version '1.1.0'
 
 shared_scripts {
     'config.lua',
@@ -16,6 +16,12 @@ client_scripts {
     'client/notify.lua',
     'client/minimap.lua',
     'client/vehicle.lua',
+    'client/info.lua',
+    'client/needs.lua',
+}
+
+server_scripts {
+    'server/needs.lua',
 }
 
 ui_page 'html/index.html'

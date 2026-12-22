@@ -1,9 +1,8 @@
--- Speedometer, fuel, compass / street name and seatbelt.
+-- Speedometer, fuel and seatbelt.
 
 local truthy, percent = HUD.truthy, HUD.percent
 
 local FUEL_RESOURCES = { 'ox_fuel', 'LegacyFuel', 'cdn-fuel', 'okokGasStation' }
-local DIRECTIONS = { 'N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW' }
 -- motorcycles, bicycles, boats, helicopters, planes and trains have no belt
 local NO_BELT_CLASSES = { [8] = true, [13] = true, [14] = true, [15] = true, [16] = true, [21] = true }
 local BICYCLE_CLASS = 13
@@ -85,28 +84,6 @@ local function readFuel(veh)
     return percent(tonumber(level) or GetVehicleFuelLevel(veh), 100)
 end
 
-local function readLocation(ped)
-    local coords = GetEntityCoords(ped)
-    local streetHash, crossingHash = GetStreetNameAtCoord(coords.x, coords.y, coords.z)
-    local street = GetStreetNameFromHashKey(streetHash)
-    if crossingHash and crossingHash ~= 0 then
-        street = ('%s / %s'):format(street, GetStreetNameFromHashKey(crossingHash))
-    end
-
-    local zone = GetLabelText(GetNameOfZone(coords.x, coords.y, coords.z))
-    if zone == 'NULL' then zone = '' end
-
-    -- GTA headings turn counter-clockwise: 0 = north, 90 = west
-    local bearing = (360.0 - GetEntityHeading(ped)) % 360.0
-
-    return {
-        show = true,
-        street = street,
-        zone = zone,
-        dir = DIRECTIONS[math.floor((bearing + 22.5) / 45.0) % 8 + 1],
-    }
-end
-
 local function readDetails(veh)
     local _, lightsOn, highBeams = GetVehicleLightsState(veh)
     local lockStatus = GetVehicleDoorLockStatus(veh)
@@ -164,7 +141,6 @@ local function leaveVehicle()
     hasBelt = false
     HUD.inVehicle = false
     HUD.push('vehicle', { show = false })
-    HUD.push('location', { show = false })
 end
 
 CreateThread(function()
@@ -193,7 +169,6 @@ CreateThread(function()
                 -- the slower readings refresh about twice a second
                 if tick % 6 == 0 then
                     details = readDetails(vehicle)
-                    HUD.push('location', readLocation(ped))
                 end
                 HUD.push('vehicle', readDashboard(vehicle, details))
                 tick = tick + 1

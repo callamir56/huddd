@@ -9,6 +9,9 @@ Config.Discord = 'discord.gg/yourserver'
 -- Image URL, or a file you put in html/img/ (e.g. 'img/logo.png'). Empty = star emblem.
 Config.Logo = ''
 
+-- Printed in front of the cash and bank amounts
+Config.Currency = '$'
+
 Config.SettingsCommand = 'hud'     -- opens the settings panel
 Config.ToggleCommand = 'togglehud' -- hides / shows the whole HUD
 
@@ -16,7 +19,8 @@ Config.ToggleCommand = 'togglehud' -- hides / shows the whole HUD
 Config.Defaults = {
     units = 'kmh',      -- 'kmh' or 'mph'
     card = true,        -- server card
-    location = true,    -- compass and street name
+    info = true,        -- cash, bank, job and weapon under the server card
+    location = true,    -- compass and street name above the map
     lowOnly = false,    -- show health / hunger / thirst only when low
     lowThreshold = 30,  -- what "low" means, in percent
 }
@@ -34,8 +38,38 @@ Config.Colors = {
 }
 
 Config.Minimap = {
-    show = 'vehicle',   -- 'vehicle', 'always' or 'never'
-    square = true,      -- false keeps the default GTA shape
+    show = 'always',    -- 'always', 'vehicle' or 'never'
+    square = true,      -- square map with rounded corners; false keeps the default GTA shape
+    -- Moves the location bar and the status rings if they don't line up with the map
+    -- on your screen. Fractions of the screen, e.g. x = 0.005 moves them right.
+    nudge = { x = 0.0, y = 0.0 },
+}
+
+-- Hide the armour ring at 0% and the stamina ring at 100%
+Config.HideIdleStats = false
+
+-- Built-in hunger and thirst, in place of esx_status and esx_basicneeds (remove both
+-- from server.cfg). While esx_status runs, this stays off and the HUD shows
+-- esx_status' values instead.
+Config.Needs = {
+    enabled = true,
+    hungerMinutes = 150,   -- from 100% to 0% while playing
+    thirstMinutes = 120,
+    startPercent = 100,    -- new characters
+    respawnPercent = 50,   -- after dying you get at least this much
+    warnPercent = 15,      -- "you are hungry / thirsty" below this
+    -- health lost every `interval` seconds while hunger or thirst is at 0%
+    -- (a full health bar is 100 points)
+    damage = { interval = 5, amount = 5 },
+    -- Food and drinks that rs-hud handles itself. Items with `client.status` in
+    -- ox_inventory's data/items.lua (water, burger...) are handled by ox_inventory,
+    -- so they work with or without a line here.
+    -- Same scale as items.lua: 1000000 = 100%, so 200000 = 20%.
+    -- Optional per item: prop = 'model name', usetime = milliseconds
+    items = {
+        bread = { hunger = 200000, prop = 'prop_sandwich_01' },
+        water = { thirst = 200000 },
+    },
 }
 
 -- 'auto' uses ox_fuel, LegacyFuel, cdn-fuel or okokGasStation if one is running,

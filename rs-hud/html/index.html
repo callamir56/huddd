@@ -8,13 +8,38 @@
 <body>
     <!-- HUD: hidden until the client says otherwise -->
     <div id="hud" class="layer hidden">
-        <div id="card" class="glass">
-            <div id="card-logo"></div>
-            <div class="card-text">
-                <div id="card-name"></div>
-                <div id="card-discord"></div>
+        <div id="side">
+            <div id="card" class="glass">
+                <div id="card-logo"></div>
+                <div class="card-text">
+                    <div id="card-name"></div>
+                    <div id="card-discord"></div>
+                </div>
+                <span id="card-id"></span>
             </div>
-            <span id="card-id"></span>
+
+            <div id="info" class="glass hidden">
+                <div class="info-row hidden" id="info-cash">
+                    <span class="icon" data-icon="banknote"></span>
+                    <span class="label" data-i18n="cash"></span>
+                    <span class="value" dir="ltr"></span>
+                </div>
+                <div class="info-row hidden" id="info-bank">
+                    <span class="icon" data-icon="landmark"></span>
+                    <span class="label" data-i18n="bank"></span>
+                    <span class="value" dir="ltr"></span>
+                </div>
+                <div class="info-row hidden" id="info-job">
+                    <span class="icon" data-icon="briefcase-business"></span>
+                    <span class="label" data-i18n="job"></span>
+                    <span class="value" dir="auto"></span>
+                </div>
+                <div class="info-row hidden" id="info-weapon">
+                    <span class="icon" data-icon="crosshair"></span>
+                    <span class="label" dir="auto"></span>
+                    <span class="value" dir="ltr"></span>
+                </div>
+            </div>
         </div>
 
         <div id="location" class="glass hidden">
@@ -83,6 +108,10 @@
             <label class="row">
                 <span data-i18n="opt_card"></span>
                 <input type="checkbox" class="switch" data-setting="card">
+            </label>
+            <label class="row">
+                <span data-i18n="opt_info"></span>
+                <input type="checkbox" class="switch" data-setting="info">
             </label>
             <label class="row">
                 <span data-i18n="opt_location"></span>

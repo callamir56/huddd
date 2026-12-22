@@ -22,8 +22,8 @@
             content: ''; position: absolute; inset: 46% 0 0; background: #4a4a50;
             clip-path: polygon(48% 0, 52% 0, 88% 100%, 12% 100%);
         }
-        #map {
-            position: fixed; left: 1vw; bottom: 2.2vh; width: 14vw; height: 18vh; display: none;
+        #map { /* stand-in for the in-game map with its rounded corners */
+            position: fixed; border-radius: 2.2vh; display: flex;
             border: 2px solid rgba(0,0,0,.5); color: #cbd5e1; align-items: center; justify-content: center;
             background: #2f3b34 repeating-linear-gradient(35deg, transparent 0 22px, rgba(255,255,255,.12) 22px 25px);
         }
@@ -42,7 +42,7 @@
 </head>
 <body>
     <div id="scene"></div>
-    <div id="map">GTA minimap</div>
+    <div id="map">GTA map</div>
     <iframe id="hud" title="HUD"></iframe>
 
     <div id="controls">
@@ -56,6 +56,7 @@
             <button data-flag="underwater">Dive</button>
             <button data-flag="low">Low stats</button>
             <button data-flag="locked">Lock car</button>
+            <button data-flag="armed">Weapon</button>
             <button data-action="notify">Notify</button>
             <button data-action="progress">Progress</button>
             <button data-action="settings">Settings</button>
@@ -66,7 +67,7 @@
     <script>
     (async () => {
         const frame = document.getElementById('hud');
-        const flags = { driving: false, talking: false, radio: false, running: false, underwater: false, low: false, locked: false };
+        const flags = { driving: false, talking: false, radio: false, running: false, underwater: false, low: false, locked: false, armed: false };
         const car = { speed: 0, belt: false, fuel: 64 };
         let stamina = 100, oxygen = 100, lang = 'en', progressTimer = null, notifyIndex = 0, ready = false;
 
@@ -76,16 +77,23 @@
 
         // the preview reads the real config and locale files so it cannot drift from the resource
         const config = luaStrings(await text('../rs-hud/config.lua'));
+        // where rs-hud's square map ends up on a 16:9 screen with the default safe zone
+        const map = { mapX: 0.0062, mapY: 0.7627, mapW: 0.1612, mapH: 0.1795 };
+        const mapBox = document.getElementById('map');
+        Object.assign(mapBox.style, {
+            left: `${map.mapX * 100}vw`, top: `${map.mapY * 100}vh`,
+            width: `${map.mapW * 100}vw`, height: `${map.mapH * 100}vh`,
+        });
         const locales = {
             en: luaStrings(await text('../rs-hud/locales/en.lua')),
             fa: luaStrings(await text('../rs-hud/locales/fa.lua')),
         };
         const colorKeys = ['accent', 'health', 'armor', 'hunger', 'thirst', 'stamina', 'oxygen', 'drunk', 'voice'];
         const defaults = {
-            units: config.units, card: true, location: true, lowOnly: false,
+            units: config.units, card: true, info: true, location: true, lowOnly: false,
             colors: Object.fromEntries(colorKeys.map((key) => [key, config[key]])),
         };
-        let settings = JSON.parse(localStorage.getItem('rs-hud-preview') || 'null') || defaults;
+        let settings = { ...defaults, ...JSON.parse(localStorage.getItem('rs-hud-preview') || '{}') };
 
         const send = (action, data = {}) => frame.contentWindow.postMessage({ action, data }, '*');
 
@@ -93,9 +101,10 @@
             send('init', {
                 rtl: lang === 'fa', strings: locales[lang], settings, defaults,
                 server: { name: config.ServerName, discord: config.Discord, logo: config.Logo },
-                lowThreshold: 30, cancelKey: 'X',
+                lowThreshold: 30, cancelKey: 'X', currency: config.Currency, hideIdle: false,
             });
             send('visibility', { hud: true, overlay: true });
+            send('layout', { safe: 0, ...map });
         }
 
         const actions = {
@@ -179,16 +188,16 @@
 
             const target = flags.driving ? 27 + 7 * Math.sin(time / 3) : 0;
             car.speed += (target - car.speed) * 0.06;
-            document.getElementById('map').style.display = flags.driving ? 'flex' : 'none';
+            send('location', { show: true, street: 'Vinewood Blvd / Alta St', zone: 'Downtown Vinewood', dir: 'NE' });
+            send('info', { cash: 1500, bank: 25000, job: 'Police', grade: 'Officer' });
+            send('weapon', flags.armed ? { show: true, name: 'Pistol', clip: 12, reserve: 48 } : { show: false });
             if (!flags.driving) {
                 send('vehicle', { show: false });
-                send('location', { show: false });
                 return;
             }
 
             const gear = Math.min(5, 1 + Math.floor(car.speed / 7));
             const rpm = car.speed < 0.5 ? 20 : 35 + ((car.speed % 7) / 7) * 57;
-            send('location', { show: true, street: 'Vinewood Blvd / Alta St', zone: 'Downtown Vinewood', dir: 'NE' });
             send('vehicle', {
                 show: true, speed: car.speed, rpm: Math.round(rpm), gear: car.speed < 0.5 ? 'N' : String(gear),
                 engine: true, engineDamaged: false, locked: flags.locked, lights: 1,

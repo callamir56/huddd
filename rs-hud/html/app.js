@@ -24,9 +24,13 @@
         defaults: null,
         lowThreshold: 30,
         cancelKey: 'X',
+        currency: '$',
+        hideIdle: false,
         status: null,
         vehicle: null,
         location: null,
+        info: null,
+        weapon: null,
     };
 
     let initialised = false;
@@ -104,8 +108,8 @@
             const ring = rings[key];
             const value = status[key];
             let show = value !== undefined && value !== null;
-            if (show && key === 'armor') show = value > 0;
-            if (show && key === 'stamina') show = value < 100;
+            if (show && state.hideIdle && key === 'armor') show = value > 0;
+            if (show && state.hideIdle && key === 'stamina') show = value < 100;
             if (show && lowOnly && LOW_ONLY.includes(key)) show = value <= state.lowThreshold;
 
             ring.el.classList.toggle('hidden', !show);
@@ -182,6 +186,38 @@
         $('#loc-zone').textContent = location.zone;
     }
 
+    const money = (amount) => `${amount < 0 ? '-' : ''}${state.currency}`
+        + Math.floor(Math.abs(amount)).toLocaleString('en-US');
+
+    function setRow(id, value, label) {
+        const row = $(id);
+        const show = value !== undefined && value !== null;
+        row.classList.toggle('hidden', !show);
+        if (!show) return;
+        if (label !== undefined) row.querySelector('.label').textContent = label;
+        row.querySelector('.value').textContent = value;
+    }
+
+    function renderInfo() {
+        const info = state.info || {};
+        const weapon = state.weapon && state.weapon.show ? state.weapon : null;
+
+        setRow('#info-cash', info.cash === undefined ? undefined : money(info.cash));
+        setRow('#info-bank', info.bank === undefined ? undefined : money(info.bank));
+        setRow('#info-job', !info.job ? undefined
+            : (info.grade && info.grade !== info.job ? `${info.job} · ${info.grade}` : info.job));
+
+        let ammo = '';
+        if (weapon && weapon.clip !== undefined) {
+            ammo = weapon.reserve === undefined ? `×${weapon.clip}` : `${weapon.clip} / ${weapon.reserve}`;
+        }
+        setRow('#info-weapon', weapon ? ammo : undefined, weapon ? weapon.name : undefined);
+
+        const enabled = Boolean(state.settings && state.settings.info);
+        const empty = !$('#info .info-row:not(.hidden)');
+        $('#info').classList.toggle('hidden', !enabled || empty);
+    }
+
     function renderCard(server) {
         $('#card-name').textContent = server.name || '';
         $('#card-discord').textContent = server.discord || '';
@@ -211,6 +247,7 @@
         renderStatus();
         renderVehicle();
         renderLocation();
+        renderInfo();
     }
 
     /* ---------------------------------------------------------- notifications */
@@ -407,9 +444,11 @@
             state.settings = clone(data.settings);
             state.lowThreshold = data.lowThreshold ?? 30;
             state.cancelKey = data.cancelKey || 'X';
+            state.currency = data.currency ?? '$';
+            state.hideIdle = Boolean(data.hideIdle);
 
             const dir = data.rtl ? 'rtl' : 'ltr';
-            for (const id of ['#panel', '#notifications', '#progress']) $(id).setAttribute('dir', dir);
+            for (const id of ['#panel', '#notifications', '#progress', '#info']) $(id).setAttribute('dir', dir);
             document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
             document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.dataset.i18nTitle); });
 
@@ -421,8 +460,12 @@
             $('#hud').classList.toggle('hidden', !hud);
             $('#overlay').classList.toggle('hidden', !overlay);
         },
-        layout({ safe }) {
-            document.documentElement.style.setProperty('--safe', safe);
+        layout(data) {
+            const root = document.documentElement.style;
+            root.setProperty('--safe', data.safe);
+            for (const [key, name] of [['mapX', 'x'], ['mapY', 'y'], ['mapW', 'w'], ['mapH', 'h']]) {
+                if (Number.isFinite(data[key])) root.setProperty(`--map-${name}`, data[key]);
+            }
         },
         status(data) {
             state.status = data;
@@ -435,6 +478,14 @@
         location(data) {
             state.location = data;
             renderLocation();
+        },
+        info(data) {
+            state.info = data;
+            renderInfo();
+        },
+        weapon(data) {
+            state.weapon = data;
+            renderInfo();
         },
         notify: toast,
         progressStart,
@@ -454,6 +505,12 @@
         const { action, data } = event.data || {};
         if (Object.prototype.hasOwnProperty.call(handlers, action)) handlers[action](data || {});
     });
+
+    // notifications start right below the server card and info panel, whatever their height
+    new ResizeObserver(() => {
+        const side = $('#side');
+        document.documentElement.style.setProperty('--side-end', `${side.offsetTop + side.offsetHeight}px`);
+    }).observe($('#side'));
 
     // keep saying hello until the client script answers with "init"
     (function hello() {

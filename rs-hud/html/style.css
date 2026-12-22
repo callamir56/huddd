@@ -22,6 +22,11 @@
     --muted: #a1a1aa;
 
     --safe: 0; /* safe zone in percent, sent by the client */
+    /* where the map is, as fractions of the screen; the client sends the real values */
+    --map-x: 0.0063;
+    --map-y: 0.7627;
+    --map-w: 0.161;
+    --map-h: 0.18;
     --edge-x: calc(var(--safe) * 1vw + 1.25rem);
     --edge-y: calc(var(--safe) * 1vh + 1.25rem);
 }
@@ -100,10 +105,17 @@ button {
 
 /* ------------------------------------------------------------------ card */
 
-#card {
+#side {
     position: absolute;
     top: var(--edge-y);
     right: var(--edge-x);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 14rem;
+}
+
+#card {
     display: flex;
     align-items: center;
     gap: 0.7rem;
@@ -151,7 +163,7 @@ button {
 }
 
 #card-id {
-    margin-left: 0.3rem;
+    margin-left: auto;
     padding: 0.2rem 0.55rem;
     border-radius: 0.5rem;
     background: rgba(255, 255, 255, 0.08);
@@ -164,25 +176,84 @@ button {
     display: none;
 }
 
-/* ------------------------------------------------------------------ location */
+/* ------------------------------------------------------------------ player info */
 
-#location {
-    position: absolute;
-    top: var(--edge-y);
-    left: 50%;
-    transform: translateX(-50%);
+#info {
+    padding: 0.3rem 0.75rem;
+    border-radius: 0.8rem;
+}
+
+.info-row {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.4rem 1.3rem 0.4rem 0.4rem;
-    border-radius: 999px;
+    gap: 0.55rem;
+    height: 1.7rem;
+    font-size: 0.8rem;
     white-space: nowrap;
 }
 
+.info-row + .info-row {
+    border-top: 1px solid var(--line);
+}
+
+.info-row .icon {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+}
+
+.info-row .label {
+    color: var(--muted);
+}
+
+.info-row .value {
+    margin-inline-start: auto;
+    padding-inline-start: 0.8rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+#info-cash .icon { color: #4ade80; }
+#info-bank .icon { color: #60a5fa; }
+#info-job .icon { color: #fbbf24; }
+#info-weapon .icon { color: var(--accent); }
+
+#info-weapon .label {
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ location */
+
+/* sits on top of the map, as wide as the map */
+#location {
+    position: absolute;
+    left: calc(var(--map-x) * 100vw);
+    bottom: calc((1 - var(--map-y)) * 100vh + 0.4rem);
+    width: calc(var(--map-w) * 100vw);
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.35rem 0.8rem 0.35rem 0.35rem;
+    border-radius: 0.8rem;
+    white-space: nowrap;
+}
+
+#location > div {
+    min-width: 0;
+}
+
+#loc-street,
+#loc-zone {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 #loc-dir {
-    width: 2.4rem;
-    height: 2.4rem;
-    border-radius: 50%;
+    flex: none;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 0.55rem;
     border: 2px solid var(--accent);
     display: grid;
     place-items: center;
@@ -204,20 +275,22 @@ button {
 
 /* ------------------------------------------------------------------ status rings */
 
+/* centred under the map */
 #dock {
     position: absolute;
-    bottom: var(--edge-y);
-    left: 50%;
-    transform: translateX(-50%);
+    left: calc(var(--map-x) * 100vw);
+    top: calc((var(--map-y) + var(--map-h)) * 100vh + 0.35rem);
+    min-width: calc(var(--map-w) * 100vw);
     display: flex;
-    gap: 0.45rem;
+    justify-content: center;
+    gap: 0.35rem;
 }
 
 .stat {
     --c: var(--text);
     position: relative;
-    width: 3.1rem;
-    height: 3.1rem;
+    width: 2.7rem;
+    height: 2.7rem;
     color: var(--c);
 }
 
@@ -263,8 +336,8 @@ button {
     position: absolute;
     inset: 0;
     margin: auto;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.1rem;
+    height: 1.1rem;
 }
 
 .stat.low {
@@ -464,7 +537,7 @@ button {
 
 #notifications {
     position: absolute;
-    top: calc(var(--edge-y) + 5rem);
+    top: calc(var(--side-end, 5rem) + 0.75rem);
     right: var(--edge-x);
     width: 20rem;
     display: flex;
@@ -565,7 +638,7 @@ button {
 #progress {
     position: absolute;
     left: 50%;
-    bottom: calc(var(--edge-y) + 4.4rem);
+    bottom: calc(var(--edge-y) + 2.5rem);
     transform: translateX(-50%);
     width: 22rem;
     padding: 0.6rem 0.85rem 0.65rem;
