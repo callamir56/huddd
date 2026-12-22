@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>rs-hud preview</title>
+    <!--
+        Browser preview of rs-hud with simulated game data (not part of the FiveM resource).
+        Run:   python3 preview/serve.py
+        Open:  http://localhost:8000/preview/
+    -->
+    <style>
+        @font-face { font-family: 'Vazirmatn'; src: url('../rs-hud/html/fonts/Vazirmatn.woff2') format('woff2'); }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { width: 100%; height: 100%; overflow: hidden; font: 13px system-ui, 'Vazirmatn', sans-serif; }
+        #scene { position: fixed; inset: 0; background: linear-gradient(#31445f 0%, #c9866a 46%, #3b3a3f 46.2%, #1c1c20 100%); }
+        #scene::before { /* skyline */
+            content: ''; position: absolute; left: 0; right: 0; bottom: 53.8%; height: 16%; background: #232433;
+            clip-path: polygon(0 100%,0 55%,6% 55%,6% 20%,10% 20%,10% 70%,17% 70%,17% 40%,23% 40%,23% 85%,31% 85%,31% 10%,35% 10%,35% 60%,44% 60%,44% 80%,53% 80%,53% 30%,58% 30%,58% 65%,67% 65%,67% 45%,72% 45%,72% 90%,80% 90%,80% 25%,86% 25%,86% 70%,93% 70%,93% 50%,100% 50%,100% 100%);
+        }
+        #scene::after { /* road */
+            content: ''; position: absolute; inset: 46% 0 0; background: #4a4a50;
+            clip-path: polygon(48% 0, 52% 0, 88% 100%, 12% 100%);
+        }
+        #map { /* stand-in for the in-game map with its rounded corners */
+            position: fixed; border-radius: 2.2vh; display: flex;
+            border: 2px solid rgba(0,0,0,.5); color: #cbd5e1; align-items: center; justify-content: center;
+            background: #2f3b34 repeating-linear-gradient(35deg, transparent 0 22px, rgba(255,255,255,.12) 22px 25px);
+        }
+        iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+        #controls {
+            position: fixed; z-index: 2; left: 12px; top: 12px; width: 190px; padding: 10px; border-radius: 10px;
+            background: rgba(255,255,255,.93); color: #111; box-shadow: 0 4px 18px rgba(0,0,0,.3);
+        }
+        #controls h1 { font-size: 13px; margin-bottom: 8px; display: flex; justify-content: space-between; cursor: pointer; }
+        #controls div { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+        #controls.closed div { display: none; }
+        #controls.closed h1 { margin: 0; }
+        button { padding: 5px 4px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; cursor: pointer; font: inherit; }
+        button.on { background: #111827; color: #fff; border-color: #111827; }
+    </style>
+</head>
+<body>
+    <div id="scene"></div>
+    <div id="map">GTA map</div>
+    <iframe id="hud" title="HUD"></iframe>
+
+    <div id="controls">
+        <h1 id="toggle">Preview controls <span>▾</span></h1>
+        <div>
+            <button data-flag="driving">Drive</button>
+            <button data-action="belt">Seatbelt (B)</button>
+            <button data-flag="talking">Talk</button>
+            <button data-flag="radio">Radio</button>
+            <button data-flag="running">Run</button>
+            <button data-flag="underwater">Dive</button>
+            <button data-flag="low">Low stats</button>
+            <button data-flag="locked">Lock car</button>
+            <button data-action="weapon">Weapon</button>
+            <button data-action="notify">Notify</button>
+            <button data-action="progress">Progress</button>
+            <button data-action="settings">Settings</button>
+            <button data-action="lang">EN / فا</button>
+        </div>
+    </div>
+
+    <script>
+    (async () => {
+        const frame = document.getElementById('hud');
+        const flags = { driving: false, talking: false, radio: false, running: false, underwater: false, low: false, locked: false };
+        const car = { speed: 0, belt: false, fuel: 64 };
+        let stamina = 100, oxygen = 100, lang = 'en', progressTimer = null, notifyIndex = 0, ready = false;
+
+        const text = async (path) => (await fetch(path, { cache: 'no-store' })).text();
+        const luaStrings = (source) => Object.fromEntries(
+            [...source.matchAll(/(\w+)\s*=\s*'((?:\\'|[^'])*)'/g)].map((m) => [m[1], m[2]]));
+
+        // the preview reads the real config and locale files so it cannot drift from the resource
+        const config = luaStrings(await text('../rs-hud/config.lua'));
+        // where rs-hud's square map ends up on a 16:9 screen with the default safe zone
+        const map = { mapX: 0.0062, mapY: 0.7627, mapW: 0.1612, mapH: 0.1795 };
+        const mapBox = document.getElementById('map');
+        Object.assign(mapBox.style, {
+            left: `${map.mapX * 100}vw`, top: `${map.mapY * 100}vh`,
+            width: `${map.mapW * 100}vw`, height: `${map.mapH * 100}vh`,
+        });
+        const locales = {
+            en: luaStrings(await text('../rs-hud/locales/en.lua')),
+            fa: luaStrings(await text('../rs-hud/locales/fa.lua')),
+        };
+        const colorKeys = ['accent', 'health', 'armor', 'hunger', 'thirst', 'stamina', 'oxygen', 'drunk', 'voice'];
+        const defaults = {
+            units: config.units, card: true, info: true, weapon: true, location: true, lowOnly: false,
+            colors: Object.fromEntries(colorKeys.map((key) => [key, config[key]])),
+        };
+        let settings = { ...defaults, ...JSON.parse(localStorage.getItem('rs-hud-preview') || '{}') };
+
+        const send = (action, data = {}) => frame.contentWindow.postMessage({ action, data }, '*');
+
+        // in game the pictures come from ox_inventory on the server; here from its GitHub repository
+        const gunImages = 'https://raw.githubusercontent.com/overextended/ox_inventory/main/web/images';
+        const guns = [
+            { name: 'Pistol', item: 'WEAPON_PISTOL', clip: 12, reserve: 48 },
+            { name: 'Assault Rifle', item: 'WEAPON_ASSAULTRIFLE', clip: 30, reserve: 120 },
+            { name: 'Knife', item: 'WEAPON_KNIFE' },
+        ];
+        let gun = -1; // the Weapon button goes through the guns, then puts them away
+
+        function init() {
+            send('init', {
+                rtl: lang === 'fa', strings: locales[lang], settings, defaults,
+                server: { name: config.ServerName, discord: config.Discord, logo: config.Logo },
+                lowThreshold: 30, cancelKey: 'X', currency: config.Currency, hideIdle: false,
+            });
+            send('visibility', { hud: true, overlay: true });
+            send('layout', { safe: 0, ...map });
+        }
+
+        const actions = {
+            weapon(button) {
+                gun = gun + 1 < guns.length ? gun + 1 : -1;
+                button.classList.toggle('on', gun >= 0);
+            },
+            belt() {
+                if (!flags.driving) return;
+                car.belt = !car.belt;
+                send('sound', { name: car.belt ? 'buckle' : 'unbuckle' });
+            },
+            notify() {
+                const samples = [
+                    { type: 'success', message: 'Vehicle stored in ~g~Garage A~s~' },
+                    { type: 'error', message: 'You do not have enough money (~r~$2,500~s~)' },
+                    { type: 'info', title: 'Police', message: 'Speed camera ahead~n~Limit 80 km/h' },
+                    { type: 'warning', message: lang === 'fa' ? 'سوخت خودرو رو به اتمام است' : 'Your vehicle is low on fuel' },
+                ];
+                send('notify', { duration: 5000, ...samples[notifyIndex++ % samples.length] });
+            },
+            progress() {
+                if (progressTimer) return;
+                send('progressStart', { label: lang === 'fa' ? 'در حال تعمیر خودرو' : 'Repairing vehicle', duration: 6000, canCancel: true });
+                progressTimer = setTimeout(() => {
+                    progressTimer = null;
+                    send('progressEnd', { cancelled: false });
+                    send('notify', { type: 'success', message: lang === 'fa' ? 'خودرو تعمیر شد' : 'Vehicle repaired', duration: 4000 });
+                }, 6000);
+            },
+            cancel() {
+                if (!progressTimer) return;
+                clearTimeout(progressTimer);
+                progressTimer = null;
+                send('progressEnd', { cancelled: true });
+            },
+            settings() { send('openSettings'); },
+            lang() { lang = lang === 'en' ? 'fa' : 'en'; init(); },
+        };
+
+        window.addEventListener('message', (event) => {
+            const { nuiCallback, data } = event.data || {};
+            if (nuiCallback === 'uiReady' && !ready) { ready = true; init(); }
+            if (nuiCallback === 'saveSettings') {
+                settings = data;
+                localStorage.setItem('rs-hud-preview', JSON.stringify(data));
+            }
+        });
+
+        document.getElementById('toggle').addEventListener('click', () => {
+            document.getElementById('controls').classList.toggle('closed');
+        });
+        document.querySelectorAll('[data-flag]').forEach((button) => {
+            button.addEventListener('click', () => {
+                const flag = button.dataset.flag;
+                flags[flag] = !flags[flag];
+                button.classList.toggle('on', flags[flag]);
+                if (flag === 'driving') car.belt = false;
+            });
+        });
+        document.querySelectorAll('[data-action]').forEach((button) => {
+            button.addEventListener('click', () => actions[button.dataset.action](button));
+        });
+        const onKey = (event) => {
+            if (event.key.toLowerCase() === 'b') actions.belt();
+            if (event.key.toLowerCase() === 'x') actions.cancel();
+        };
+        document.addEventListener('keydown', onKey);
+        frame.addEventListener('load', () => frame.contentDocument.addEventListener('keydown', onKey));
+
+        let time = 0;
+        setInterval(() => {
+            if (!ready) return;
+            time += 0.1;
+            stamina = Math.max(0, Math.min(100, stamina + (flags.running ? -1.2 : 1.5)));
+            oxygen = flags.underwater ? Math.max(0, oxygen - 0.6) : 100;
+
+            send('status', {
+                id: 12,
+                health: flags.low ? 12 : 86, armor: 45, stamina: Math.round(stamina),
+                hunger: flags.low ? 9 : 72, thirst: flags.low ? 24 : 48,
+                ...(flags.underwater ? { oxygen: Math.round(oxygen) } : {}),
+                voice: 67, talking: flags.talking, radio: flags.radio,
+            });
+
+            const target = flags.driving ? 27 + 7 * Math.sin(time / 3) : 0;
+            car.speed += (target - car.speed) * 0.06;
+            send('location', { show: true, street: 'Vinewood Blvd / Alta St', zone: 'Downtown Vinewood', dir: 'NE' });
+            send('info', { cash: 1500, bank: 25000, job: 'Police', grade: 'Officer' });
+            const held = guns[gun];
+            send('weapon', held ? { show: true, ...held, image: `${gunImages}/${held.item}.png` } : { show: false });
+            if (!flags.driving) {
+                send('vehicle', { show: false });
+                return;
+            }
+
+            const gear = Math.min(5, 1 + Math.floor(car.speed / 7));
+            const rpm = car.speed < 0.5 ? 20 : 35 + ((car.speed % 7) / 7) * 57;
+            send('vehicle', {
+                show: true, speed: car.speed, rpm: Math.round(rpm), gear: car.speed < 0.5 ? 'N' : String(gear),
+                engine: true, engineDamaged: false, locked: flags.locked, lights: 1,
+                fuel: flags.low ? 11 : car.fuel, belt: car.belt, beltWarn: !car.belt && car.speed * 3.6 > 40,
+            });
+        }, 100);
+
+        frame.src = '../rs-hud/html/index.html';
+    })();
+    </script>
+</body>
+</html>
