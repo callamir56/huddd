@@ -5,7 +5,7 @@ Config.Locale = 'en'
 
 -- Server card (top right corner)
 Config.ServerName = 'Persian Vice'
-Config.Discord = 'discord.gg/yourserver'
+Config.Discord = '' -- shown under the name, e.g. 'discord.gg/abc'. Empty = not shown.
 -- Image URL, or a file you put in html/img/ (e.g. 'img/logo.png'). Empty = star emblem.
 Config.Logo = 'img/logo.png'
 
@@ -20,7 +20,7 @@ Config.Defaults = {
     units = 'kmh',      -- 'kmh' or 'mph'
     card = true,        -- server card
     info = true,        -- cash, bank and job under the server card
-    weapon = true,      -- weapon card in the bottom right corner
+    weapon = true,      -- small weapon box under the job row
     location = true,    -- compass and street name above the map
     lowOnly = false,    -- show health / hunger / thirst only when low
     lowThreshold = 30,  -- what "low" means, in percent

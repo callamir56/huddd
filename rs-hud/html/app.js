@@ -241,6 +241,7 @@
         $('#weapon-clip').textContent = hasAmmo ? weapon.clip : '';
         $('#weapon-reserve').textContent = hasAmmo && weapon.reserve !== undefined ? `/ ${weapon.reserve}` : '';
         $('#weapon-ammo').classList.toggle('empty', hasAmmo && weapon.clip === 0);
+        $('#weapon-ammo').classList.toggle('hidden', !hasAmmo);
 
         const image = $('#weapon-image');
         const src = weapon.image || '';
