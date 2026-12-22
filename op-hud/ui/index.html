@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:900|Work+Sans:300" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="" crossorigin="anonymous" id="fontawesome"></script>
+
+    <link href="./style.css" rel="stylesheet">
+    <script type="text/javascript" src="./app.js"></script>
+
+    <script type="text/javascript" src="./assetts/progressbar.js"></script>
+
+    <link rel='stylesheet' href='https://site-assets.fontawesome.com/releases/v6.1.1/css/all.css'>
+
+    <!--
+        CHANGE LANGUAGE BELOW
+    -->
+    <script type="text/javascript" src="./locales/en.js" id="language"></script>
+
+    <script type="text/javascript" src="./functions.js"></script>
+</head>
+
+<body style="display: none;">
+    <div id="head">
+        <img src="./assetts/img/logo.png" id="server_logo">
+        <div>
+            <h1 id="user_id">OTHERPLANET</h1>
+            <p id="discord_link">discord.gg/otherplanet</p>
+        </div>
+    </div>
+    <div id="notifications">
+
+    </div>
+    <div id="test">
+        <div id="settings-section" style="display: none;">
+            <div id="settings-head">
+                <i class="fa-solid fa-sliders"></i>
+                <div id="t">
+                    <h1 id="settings-head-text">Settings Page</h1>
+                    <p id="settings-desc">Manage Your Hud Design</p>
+                </div>
+                <i class="fa-solid fa-xmark" id="close" onclick="closeSettings()"></i>
+            </div>
+            <div id="settings-section-box">
+                <p id="setting-border"></p>
+                <h1 class="setting-text" id="hud-disp">HUD DISPLAY</h1>
+                <div id="setting">
+                    <p id="hidecorner">Hide Corner Watermark</p>
+                    <label class="switch">
+                        <input type="checkbox" id="display-watermark" onchange="cornerTrigger()">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div id="setting">
+                    <p id="display-stausicons">Display Status icons only when less than 20%</p>
+                    <label class="switch">
+                        <input type="checkbox" id="display-icons" onchange="iconsToggle()">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <p id="setting-border"></p>
+                <h1 class="setting-text" id="hudstatus">HUD STATUS</h1>
+                <div id="setting">
+                    <p id="armoursetting">Armour Status Color</p>
+                    <input type="color" id="color-armour" onchange="updateColor('armour')">
+                </div>
+                <div id="setting">
+                    <p id="staminasetting">Stamina Status Color</p>
+                    <input type="color" id="color-stamina" onchange="updateColor('stamina')">
+                </div>
+                <div id="setting" class="alco">
+                    <p id="alcoholsetting">Alcohol Status Color</p>
+                    <input type="color" id="color-alcohol" onchange="updateColor('alcohol')">
+                </div>
+                <div id="setting">
+                    <p id="healthsetting">Health Status Color</p>
+                    <input type="color" id="color-health" onchange="updateColor('health')">
+                </div>
+                <div id="setting">
+                    <p id="foodsetting">Food Status Color</p>
+                    <input type="color" id="color-food" onchange="updateColor('food')">
+                </div>
+                <div id="setting">
+                    <p id="watersetting">Water Status Color</p>
+                    <input type="color" id="color-water" onchange="updateColor('water')">
+                </div>
+                <div id="setting">
+                    <p id="voicesetting">Voice Status Color</p>
+                    <input type="color" id="color-mic" onchange="updateColor('mic')">
+                </div>
+                <p id="setting-border"></p>
+                <h1 class="setting-text" id="speedometertext">SPEEDOMETER</h1>
+                <div id="setting">
+                    <p id="barscolors">Bars Color</p>
+                    <input type="color" id="color-bars" onchange="updateColor('bars')">
+                </div>
+                <div id="setting">
+                    <p id="bardsshadows">Bars Shadow Color</p>
+                    <input type="color" id="color-shadows" onchange="updateColor('shadows')">
+                </div>
+                <div id="setting">
+                    <p id="unitofspeed">Unit of speed measurement</p>
+                    <div id="mesurments">
+                        <h3 id="m-kmh" onclick="changeSpeed()">KMH</h3>
+                    </div>
+                </div>
+
+                <p id="end"></p>
+                <h4 id="reset-btn" onclick="resetToDef()">RESET TO DEFAULT</h4>
+            </div>
+        </div>
+    </div>
+
+    <div id="speedometer2" style="display: none;">
+        <div id="veh-hud">
+            <div id="vehicle_hud">
+            </div>
+
+            <div id="vehFuel-disp">
+                <i class="fas fa-wrench" id="FuelIcon"></i>
+
+                <div id="vehicleFuelBack">
+                    <div id="vehicleFuelBarBack"></div>
+                </div>
+
+                <div id="vehicleFuel">
+                    <div id="vehicleFuelBar"></div>
+                </div>
+            </div>
+
+            <div id="vehicleSpeedoBack">
+                <div id="vehicleSpeedBarBack"></div>
+            </div>
+
+            <div id="vehicleSpeedo">
+                <div id="vehicleSpeedBar"></div>
+            </div>
+
+            <div id="vehicleSpeedoTexts">
+
+                <div id="speed-dd">
+                    <div id="speedPlaceholder">
+                        <h1 id="speed-1">0</h1>
+                    </div>
+                    <div id="speedPlaceholder">
+                        <h1 id="speed-2">0</h1>
+                    </div>
+                    <div id="speedPlaceholder">
+                        <h1 id="speed-3">0</h1>
+                    </div>
+                </div>
+
+
+
+                <div id="controls">
+                    <h4 id="kmh">KMH</h4>
+                    <h1 id="seatbelt-off" class="iconC"><img src="./assetts/img/bgelcik-red.png" height="17px"
+                            width="17px"></h1>
+                    <h1 id="seatbelt-on" class="iconC"><img src="./assetts/img/bgelcik-green.png" height="17px"
+                            width="17px"></h1>
+
+                    <h1 id="engine-off" class="iconC"><img src="./assetts/img/beengine-red.png" height="17px"
+                            width="17px"></h1>
+                    <h1 id="engine-on" class="iconC"><img src="./assetts/img/beengine-green.png" height="17px"
+                            width="17px"></h1>
+
+                    <h1 id="lock-red" class="iconC"><img src="./assetts/img/ckeys-red.png" height="17px" width="17px">
+                    </h1>
+                    <h1 id="lock-green" class="iconC"><img src="./assetts/img/ckeys-green.png" height="17px"
+                            width="17px"></h1>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="streets" style="display: none;">
+        <i class="fa-solid fa-location-dot"></i>
+        <h1 id="streetname">Integrity Way</h1>
+    </div>
+    <div id="oxygen-cent">
+        <div id="oxygen" style="display: none;">
+            <p><img src="./assetts/img/oxygen.png"><span id="oxygen-text">Oxygen in the lungs</span></p>
+            <div id="oxygen-bar-bg">
+                <div id="oxygen-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="icons_container">
+        <div id="icons_content">
+            <div id="icons-main">
+                <div>
+                    <div class="icon" id="armour-box" style="display: none;">
+                        <svg width="55" height="55">
+                            <defs>
+                                <linearGradient id="gradient-armour" gradientTransform="rotate(90)">
+                                    <stop offset="50%" style="stop-color:rgb(148, 0, 247); stop-opacity: 0;"></stop>
+                                    <stop offset="70%" style="stop-color: rgb(148, 0, 247); stop-opacity: 1;"></stop>
+                                </linearGradient>
+                            </defs>
+                            <rect x="5" y="5" rx="1" ry="1" width="45" height="45" style="
+                            fill: rgb(34, 34, 34);
+                            stroke: url(#gradient-armour);
+                            stroke-width:5;
+                            fill-opacity:0.6;
+                            stroke-opacity:0.98" ; />
+                        </svg>
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div class="icon" id="health-box">
+                        <svg width="55" height="55">
+                            <defs>
+                                <linearGradient id="gradient-health" gradientTransform="rotate(90)">
+                                    <stop offset="50%" style="stop-color:rgb(247, 0, 0); stop-opacity: 0;"></stop>
+                                    <stop offset="70%" style="stop-color: rgb(247, 0, 0); stop-opacity: 1;"></stop>
+                                </linearGradient>
+                            </defs>
+                            <rect x="5" y="5" rx="1" ry="1" width="45" height="45" style="
+                            fill: rgb(34, 34, 34);
+                            stroke: url(#gradient-health);
+                            stroke-width:5;
+                            fill-opacity:0.6;
+                            stroke-opacity:0.98" ; />
+                        </svg>
+                        <i class="fa-solid fa-heart"></i>
+                    </div>
+                    <div class="icon" id="stamina-box">
+                        <svg width="55" height="55">
+                            <defs>
+                                <linearGradient id="gradient-stamina" gradientTransform="rotate(90)">
+                                    <stop offset="50%" style="stop-color:rgb(52, 235, 183); stop-opacity: 0;"></stop>
+                                    <stop offset="70%" style="stop-color: rgb(52, 235, 183); stop-opacity: 1;"></stop>
+                                </linearGradient>
+                            </defs>
+                            <rect x="5" y="5" rx="1" ry="1" width="45" height="45" style="
+                            fill: rgb(34, 34, 34);
+                            stroke: url(#gradient-stamina);
+                            stroke-width:5;
+                            fill-opacity:0.6;
+                            stroke-opacity:0.98" ; />
+                        </svg>
+                        <i class="fa-solid fa-person-running"></i>
+                    </div>
+                    <div class="icon" id="alcohol-box">
+                        <svg width="55" height="55">
+                            <defs>
+                                <linearGradient id="gradient-alcohol" gradientTransform="rotate(90)">
+                                    <stop offset="50%" style="stop-color:rgb(52, 183, 235); stop-opacity: 0;"></stop>
+                                    <stop offset="70%" style="stop-color: rgb(52, 183, 235); stop-opacity: 1;"></stop>
+                                </linearGradient>
+                            </defs>
+                            <rect x="5" y="5" rx="1" ry="1" width="45" height="45" style="
+                            fill: rgb(34, 34, 34);
+                            stroke: url(#gradient-alcohol);
+                            stroke-width:5;
+                            fill-opacity:0.6;
+                            stroke-opacity:0.98" ; />
+                        </svg>
+                        <i class="fa-solid fa-wine-bottle"></i>
+                    </div>
+                    <div class="icon" id="food-box">
+                        <svg width="55" height="55">
+                            <defs>
+                                <linearGradient id="gradient-food" gradientTransform="rotate(90)">
+                                    <stop offset="50%" style="stop-color:rgb(255, 186, 38); stop-opacity: 0;"></stop>
+                                    <stop offset="70%" style="stop-color: rgb(255, 186, 38); stop-opacity: 1;"></stop>
+                                </linearGradient>
+                            </defs>
+                            <rect x="5" y="5" rx="1" ry="1" width="45" height="45" style="
+                            fill: rgb(34, 34, 34);
+                            stroke: url(#gradient-food);
+                            stroke-width:5;
+                            fill-opacity:0.6;
+                            stroke-opacity:0.98" ; />
+                        </svg>
+                        <i class="fa-solid fa-utensils"></i>
+                    </div>
+                    <div class="icon" id="water-box">
+                        <svg width="55" height="55">
+                            <defs>
+                                <linearGradient id="gradient-water" gradientTransform="rotate(90)">
+                                    <stop offset="100%" style="stop-color:rgb(4, 134, 255); stop-opacity: 1;"></stop>
+                                    <stop offset="100%" style="stop-color:rgb(4, 134, 255); stop-opacity: 1;"></stop>
+                                </linearGradient>
+                            </defs>
+                            <rect x="5" y="5" rx="1" ry="1" width="45" height="45" style="
+                            fill: rgb(39, 39, 39);
+                            stroke: url(#gradient-water);
+                            stroke-width:5;
+                            fill-opacity:0.6;
+                            stroke-opacity:0.98" ; />
+                        </svg>
+                        <i class="fa-solid fa-droplet"></i>
+                    </div>
+                    <div class="icon" id="mic-box">
+                        <svg width="55" height="55">
+                            <defs>
+                                <linearGradient id="gradient-mic" gradientTransform="rotate(90)">
+                                    <stop offset="50%" style="stop-color:rgb(255, 255, 255); stop-opacity: 0;"></stop>
+                                    <stop offset="70%" style="stop-color: rgb(255, 255, 255); stop-opacity: 1;"></stop>
+                                </linearGradient>
+                            </defs>
+                            <rect x="5" y="5" rx="1" ry="1" width="45" height="45" style="
+                            fill: rgb(34, 34, 34);
+                            stroke: url(#gradient-mic);
+                            stroke-width:5;
+                            fill-opacity:0.6;
+                            stroke-opacity:0.98" ; />
+                        </svg>
+                        <i class="fa-solid fa-microphone" id="mic-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="pr_main" style="display: none;">
+        <div id="pr_content">
+            <div id="progressbar-container">
+
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
