@@ -73,6 +73,7 @@ local function defaultSettings()
         units = Config.Defaults.units == 'mph' and 'mph' or 'kmh',
         card = Config.Defaults.card ~= false,
         info = Config.Defaults.info ~= false,
+        weapon = Config.Defaults.weapon ~= false,
         location = Config.Defaults.location ~= false,
         lowOnly = Config.Defaults.lowOnly == true,
         colors = {},
@@ -87,7 +88,7 @@ local function mergeSettings(saved)
     if type(saved) ~= 'table' then return settings end
 
     if saved.units == 'kmh' or saved.units == 'mph' then settings.units = saved.units end
-    for _, key in ipairs({ 'card', 'info', 'location', 'lowOnly' }) do
+    for _, key in ipairs({ 'card', 'info', 'weapon', 'location', 'lowOnly' }) do
         if type(saved[key]) == 'boolean' then settings[key] = saved[key] end
     end
     if type(saved.colors) == 'table' then

@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'rs-hud'
 description 'HUD for ESX Legacy: status, hunger and thirst, map, player info, speedometer, notifications and progress bar'
-version '1.1.0'
+version '1.2.0'
 
 shared_scripts {
     'config.lua',
@@ -32,7 +32,8 @@ files {
     'html/icons.js',
     'html/app.js',
     'html/fonts/Vazirmatn.woff2',
-    'html/img/*',
+    'html/img/*', -- the server logo
+    'html/img/icons/*.png',
     'assets/minimap_mask.png',
 }
 

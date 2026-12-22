@@ -1,3 +1,5 @@
-Put your server logo here (for example logo.png) and set this in config.lua:
+logo.png    the server logo on the card (Config.Logo)
+icons/      the pictures of the status rings, the money and job rows and the location bar
 
-    Config.Logo = 'img/logo.png'
+To change one, replace the file and keep its name. Square PNGs with a transparent
+background look best.

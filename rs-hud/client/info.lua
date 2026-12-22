@@ -1,10 +1,12 @@
--- Cash, bank, job and the weapon in your hands, for the panel under the server card.
+-- Cash, bank and job for the panel under the server card, and the weapon in your hands
+-- for the weapon card.
 
 local ESX = exports['es_extended']:getSharedObject()
 
 local UNARMED = GetHashKey('WEAPON_UNARMED')
 
 local data = {} -- cash, bank, job, grade
+local shownKey, shownImage -- picture of the weapon in your hands
 
 local function read(playerData)
     if type(playerData) ~= 'table' then return end
@@ -23,6 +25,18 @@ local function read(playerData)
     end
 end
 
+-- The same picture ox_inventory shows for the item (see getItemUrl in its web UI).
+local function itemImage(item)
+    local metadata = item.metadata or {}
+    if metadata.imageurl then return tostring(metadata.imageurl) end
+    local folder = GetConvar('inventory:imagepath', 'nui://ox_inventory/web/images')
+    if metadata.image then return ('%s/%s.png'):format(folder, metadata.image) end
+    -- items.lua / weapons.lua can set their own picture with client.image
+    local ok, info = pcall(function() return exports.ox_inventory:Items(item.name) end)
+    if ok and info and info.client and info.client.image then return info.client.image end
+    return ('%s/%s.png'):format(folder, item.name)
+end
+
 local function readWeapon(ped)
     local hash = GetSelectedPedWeapon(ped)
     if hash == UNARMED then return nil end
@@ -30,7 +44,11 @@ local function readWeapon(ped)
     if GetResourceState('ox_inventory') == 'started' then
         local item = exports.ox_inventory:getCurrentWeapon()
         if not item then return nil end
-        local weapon = { show = true, name = item.metadata and item.metadata.label or item.label }
+        -- look the picture up once per weapon, not on every tick
+        local metadata = item.metadata or {}
+        local key = ('%s|%s|%s|%s'):format(item.name, item.slot, metadata.image, metadata.imageurl)
+        if key ~= shownKey then shownKey, shownImage = key, itemImage(item) end
+        local weapon = { show = true, name = metadata.label or item.label, image = shownImage }
         if item.ammo then
             -- ox keeps the loaded rounds in the weapon, spare rounds are ammo items
             weapon.clip = GetAmmoInPedWeapon(ped, hash)

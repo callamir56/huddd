@@ -9,45 +9,46 @@
     <!-- HUD: hidden until the client says otherwise -->
     <div id="hud" class="layer hidden">
         <div id="side">
-            <div id="card" class="glass">
-                <div id="card-logo"></div>
-                <div class="card-text">
-                    <div id="card-name"></div>
-                    <div id="card-discord"></div>
+            <div id="brand">
+                <div id="flag"><i></i><i></i><i></i></div>
+                <div id="card" class="glass">
+                    <div id="card-logo"></div>
+                    <div class="card-text">
+                        <div id="card-name" dir="auto"></div>
+                        <div class="card-line">
+                            <span id="card-discord"></span>
+                            <span id="card-id"></span>
+                        </div>
+                    </div>
                 </div>
-                <span id="card-id"></span>
             </div>
 
-            <div id="info" class="glass hidden">
-                <div class="info-row hidden" id="info-cash">
-                    <span class="icon" data-icon="banknote"></span>
+            <div id="info" class="hidden">
+                <div class="info-row glass hidden" id="info-cash">
+                    <span class="info-icon"><img src="img/icons/cash.png" alt=""></span>
                     <span class="label" data-i18n="cash"></span>
                     <span class="value" dir="ltr"></span>
                 </div>
-                <div class="info-row hidden" id="info-bank">
-                    <span class="icon" data-icon="landmark"></span>
+                <div class="info-row glass hidden" id="info-bank">
+                    <span class="info-icon"><img src="img/icons/bank.png" alt=""></span>
                     <span class="label" data-i18n="bank"></span>
                     <span class="value" dir="ltr"></span>
                 </div>
-                <div class="info-row hidden" id="info-job">
-                    <span class="icon" data-icon="briefcase-business"></span>
+                <div class="info-row glass hidden" id="info-job">
+                    <span class="info-icon"><img src="img/icons/job.png" alt=""></span>
                     <span class="label" data-i18n="job"></span>
                     <span class="value" dir="auto"></span>
-                </div>
-                <div class="info-row hidden" id="info-weapon">
-                    <span class="icon" data-icon="crosshair"></span>
-                    <span class="label" dir="auto"></span>
-                    <span class="value" dir="ltr"></span>
                 </div>
             </div>
         </div>
 
         <div id="location" class="glass hidden">
-            <span id="loc-dir"></span>
-            <div>
+            <span class="loc-icon"><img src="img/icons/location.png" alt=""></span>
+            <div class="loc-text">
                 <div id="loc-street"></div>
                 <div id="loc-zone"></div>
             </div>
+            <span id="loc-dir"></span>
         </div>
 
         <div id="dock"></div>
@@ -76,6 +77,19 @@
                 <span class="ind" id="ind-lights"><span class="icon" data-icon="headlight"></span></span>
                 <span class="ind" id="ind-lock"><span class="icon" data-icon="lock-open"></span></span>
                 <span class="ind" id="ind-belt"><span class="icon" data-icon="seatbelt"></span></span>
+            </div>
+        </div>
+
+        <!-- after #speedo: it moves aside while the speedometer is shown -->
+        <div id="weapon" class="glass hidden">
+            <div id="weapon-art">
+                <img id="weapon-image" alt="">
+                <span class="icon" data-icon="crosshair"></span>
+            </div>
+            <div id="weapon-name" dir="auto"></div>
+            <div id="weapon-ammo" dir="ltr">
+                <b id="weapon-clip"></b>
+                <span id="weapon-reserve"></span>
             </div>
         </div>
     </div>
@@ -112,6 +126,10 @@
             <label class="row">
                 <span data-i18n="opt_info"></span>
                 <input type="checkbox" class="switch" data-setting="info">
+            </label>
+            <label class="row">
+                <span data-i18n="opt_weapon"></span>
+                <input type="checkbox" class="switch" data-setting="weapon">
             </label>
             <label class="row">
                 <span data-i18n="opt_location"></span>

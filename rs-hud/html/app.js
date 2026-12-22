@@ -9,6 +9,8 @@
         ['voice', 'mic'], ['health', 'heart'], ['armor', 'shield'], ['hunger', 'utensils'],
         ['thirst', 'droplet'], ['stamina', 'zap'], ['oxygen', 'bubbles'], ['drunk', 'wine'],
     ];
+    // these rings use a picture, img/icons/<name>.png, instead of a line icon
+    const STAT_IMAGES = ['health', 'hunger', 'thirst', 'stamina'];
     const LOW_ONLY = ['health', 'hunger', 'thirst'];
     const COLOR_KEYS = ['accent', 'health', 'armor', 'hunger', 'thirst', 'stamina', 'oxygen', 'drunk', 'voice'];
     const TOAST_ICONS = { success: 'circle-check', error: 'circle-x', info: 'info', warning: 'triangle-alert' };
@@ -68,7 +70,21 @@
             + '<circle class="track" cx="20" cy="20" r="16.5"></circle>'
             + '<circle class="value" cx="20" cy="20" r="16.5" pathLength="100"></circle>'
             + '</svg><span class="icon"></span>';
-        setIcon(el.querySelector('.icon'), iconName);
+        const icon = el.querySelector('.icon');
+        if (STAT_IMAGES.includes(key)) {
+            const img = document.createElement('img');
+            img.src = `img/icons/${key}.png`;
+            img.alt = '';
+            icon.classList.add('image');
+            icon.appendChild(img);
+            // fall back to the line icon if the picture is missing
+            img.addEventListener('error', () => {
+                icon.classList.remove('image');
+                setIcon(icon, iconName);
+            });
+        } else {
+            setIcon(icon, iconName);
+        }
         $('#dock').appendChild(el);
         rings[key] = { el, value: el.querySelector('.value'), icon: el.querySelector('.icon'), iconName };
     }
@@ -103,6 +119,7 @@
         const status = state.status;
         if (!status) return;
         const lowOnly = state.settings && state.settings.lowOnly;
+        let shown = 0;
 
         for (const [key] of STATS) {
             const ring = rings[key];
@@ -114,6 +131,7 @@
 
             ring.el.classList.toggle('hidden', !show);
             if (!show) continue;
+            shown += 1;
             ring.value.style.strokeDasharray = `${value} 100`;
             ring.value.style.opacity = value > 0 ? '1' : '0';
             ring.el.classList.toggle('low', (LOW_ONLY.includes(key) || key === 'oxygen') && value <= 15);
@@ -125,6 +143,9 @@
             setIcon(rings.voice.icon, voiceIcon);
             rings.voice.iconName = voiceIcon;
         }
+
+        // a full row reaches from one edge of the map to the other; a few rings stay together
+        $('#dock').classList.toggle('spread', shown >= 6);
 
         $('#card-id').textContent = status.id ? `ID ${status.id}` : '';
     }
@@ -189,34 +210,51 @@
     const money = (amount) => `${amount < 0 ? '-' : ''}${state.currency}`
         + Math.floor(Math.abs(amount)).toLocaleString('en-US');
 
-    function setRow(id, value, label) {
+    function setRow(id, value) {
         const row = $(id);
         const show = value !== undefined && value !== null;
         row.classList.toggle('hidden', !show);
-        if (!show) return;
-        if (label !== undefined) row.querySelector('.label').textContent = label;
-        row.querySelector('.value').textContent = value;
+        if (show) row.querySelector('.value').textContent = value;
     }
 
     function renderInfo() {
         const info = state.info || {};
-        const weapon = state.weapon && state.weapon.show ? state.weapon : null;
 
         setRow('#info-cash', info.cash === undefined ? undefined : money(info.cash));
         setRow('#info-bank', info.bank === undefined ? undefined : money(info.bank));
         setRow('#info-job', !info.job ? undefined
             : (info.grade && info.grade !== info.job ? `${info.job} · ${info.grade}` : info.job));
 
-        let ammo = '';
-        if (weapon && weapon.clip !== undefined) {
-            ammo = weapon.reserve === undefined ? `×${weapon.clip}` : `${weapon.clip} / ${weapon.reserve}`;
-        }
-        setRow('#info-weapon', weapon ? ammo : undefined, weapon ? weapon.name : undefined);
-
         const enabled = Boolean(state.settings && state.settings.info);
         const empty = !$('#info .info-row:not(.hidden)');
         $('#info').classList.toggle('hidden', !enabled || empty);
     }
+
+    function renderWeapon() {
+        const weapon = state.weapon;
+        const show = Boolean(weapon && weapon.show && state.settings && state.settings.weapon);
+        $('#weapon').classList.toggle('hidden', !show);
+        if (!show) return;
+
+        const hasAmmo = weapon.clip !== undefined && weapon.clip !== null;
+        $('#weapon-name').textContent = weapon.name || '';
+        $('#weapon-clip').textContent = hasAmmo ? weapon.clip : '';
+        $('#weapon-reserve').textContent = hasAmmo && weapon.reserve !== undefined ? `/ ${weapon.reserve}` : '';
+        $('#weapon-ammo').classList.toggle('empty', hasAmmo && weapon.clip === 0);
+
+        const image = $('#weapon-image');
+        const src = weapon.image || '';
+        if (image.dataset.src !== src) {
+            image.dataset.src = src;
+            // the crosshair shows until the picture has loaded, or if there is none
+            $('#weapon-art').classList.add('no-image');
+            if (src) image.src = src;
+            else image.removeAttribute('src');
+        }
+    }
+
+    $('#weapon-image').addEventListener('load', () => $('#weapon-art').classList.remove('no-image'));
+    $('#weapon-image').addEventListener('error', () => $('#weapon-art').classList.add('no-image'));
 
     function renderCard(server) {
         $('#card-name').textContent = server.name || '';
@@ -224,6 +262,7 @@
 
         const logo = $('#card-logo');
         const emblem = () => {
+            logo.classList.remove('image');
             const icon = document.createElement('span');
             icon.className = 'icon';
             setIcon(icon, 'star');
@@ -233,6 +272,7 @@
         const img = document.createElement('img');
         img.addEventListener('error', emblem);
         img.src = server.logo;
+        logo.classList.add('image'); // a picture needs no coloured tile behind it
         logo.replaceChildren(img);
     }
 
@@ -243,11 +283,12 @@
             const color = settings.colors[key];
             if (color) root.setProperty(key === 'accent' ? '--accent' : `--c-${key}`, color);
         }
-        $('#card').classList.toggle('hidden', !settings.card);
+        $('#brand').classList.toggle('hidden', !settings.card);
         renderStatus();
         renderVehicle();
         renderLocation();
         renderInfo();
+        renderWeapon();
     }
 
     /* ---------------------------------------------------------- notifications */
@@ -485,7 +526,7 @@
         },
         weapon(data) {
             state.weapon = data;
-            renderInfo();
+            renderWeapon();
         },
         notify: toast,
         progressStart,

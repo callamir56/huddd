@@ -4,10 +4,10 @@ Config = {}
 Config.Locale = 'en'
 
 -- Server card (top right corner)
-Config.ServerName = 'Red Stars'
+Config.ServerName = 'Persian Vice'
 Config.Discord = 'discord.gg/yourserver'
 -- Image URL, or a file you put in html/img/ (e.g. 'img/logo.png'). Empty = star emblem.
-Config.Logo = ''
+Config.Logo = 'img/logo.png'
 
 -- Printed in front of the cash and bank amounts
 Config.Currency = '$'
@@ -19,7 +19,8 @@ Config.ToggleCommand = 'togglehud' -- hides / shows the whole HUD
 Config.Defaults = {
     units = 'kmh',      -- 'kmh' or 'mph'
     card = true,        -- server card
-    info = true,        -- cash, bank, job and weapon under the server card
+    info = true,        -- cash, bank and job under the server card
+    weapon = true,      -- weapon card in the bottom right corner
     location = true,    -- compass and street name above the map
     lowOnly = false,    -- show health / hunger / thirst only when low
     lowThreshold = 30,  -- what "low" means, in percent
@@ -30,8 +31,8 @@ Config.Colors = {
     health  = '#ff4d5e',
     armor   = '#5b8cff',
     hunger  = '#ffb020',
-    thirst  = '#22b8ff',
-    stamina = '#3ee6a8',
+    thirst  = '#3b9dff',
+    stamina = '#00e5ff',
     oxygen  = '#7dd3fc',
     drunk   = '#c084fc',
     voice   = '#f4f4f5',

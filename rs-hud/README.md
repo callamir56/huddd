@@ -6,8 +6,9 @@
 
 - وضعیت بازیکن: جان، زره، گرسنگی، تشنگی، استقامت، اکسیژن، الکل و صدا
 - **گرسنگی و تشنگی داخلی**، بدون نیاز به `esx_status` و `esx_basicneeds`
-- **مپ مربعی با گوشه‌های گرد** که همیشه روشن است، با نام خیابان و قطب‌نما بالای آن و حلقه‌های وضعیت زیر آن
-- کارت سرور با آیدی بازیکن، پول نقد، حساب بانکی، شغل، و سلاح و تعداد تیر
+- **مپ مربعی با گوشه‌های گرد** که همیشه روشن است، با کادر نام خیابان و قطب‌نما بالای آن و حلقه‌های وضعیت زیر آن
+- کارت سرور Persian Vice با لوگو، سه خط رنگ پرچم ایران و آیدی بازیکن؛ زیر آن پول نقد، حساب بانکی و شغل
+- **کارت سلاح** پایین سمت راست: عکس همان اسلحه از `ox_inventory`، اسم آن و تعداد تیر
 - سرعت‌سنج با دور موتور، دنده، سوخت، چراغ، قفل و کمربند ایمنی
 - اعلان‌ها و نوار پیشرفت (با `bridge/` برای `ESX.ShowNotification` و `ESX.Progressbar`)
 - پنل تنظیمات داخل بازی برای هر بازیکن، به فارسی و انگلیسی
@@ -32,7 +33,7 @@ setr game_enableFlyThroughWindscreen true
 
 </div>
 
-۵. در `config.lua` نام سرور (`Config.ServerName`)، دیسکورد (`Config.Discord`)، لوگو (`Config.Logo`) و واحد پول (`Config.Currency`) را تنظیم کنید. برای فارسی `Config.Locale = 'fa'` بگذارید.
+۵. در `config.lua` آدرس دیسکورد (`Config.Discord`) را وارد کنید (اگر خالی باشد چیزی نشان داده نمی‌شود). نام سرور (`Config.ServerName`) و لوگو (`Config.Logo`) از قبل تنظیم شده‌اند. واحد پول `Config.Currency` است و برای فارسی `Config.Locale = 'fa'` بگذارید.
 
 ۶. اختیاری: برای این‌که اعلان‌ها و نوار پیشرفت خود ESX هم با همین ظاهر دیده شوند، پوشه‌های `esx_notify` و `esx_progressbar` را در `[core]` با دو پوشه‌ی هم‌نام از `bridge/` جایگزین کنید. آن‌ها را فقط پاک نکنید، چون ESX خطا می‌دهد.
 
@@ -45,6 +46,15 @@ setr game_enableFlyThroughWindscreen true
 - `/heal` (فقط ادمین) و دکمه‌ی heal در txAdmin جان، غذا و آب را پر می‌کنند.
 - اگر اسکریپتی `esx_status` را به‌عنوان dependency می‌خواهد، پوشه‌ی `bridge/esx_status` را **به‌جای** `esx_status` اصلی در `resources` بگذارید و `ensure esx_status` را قبل از آن اسکریپت قرار دهید.
 - اگر `esx_status` اصلی را روشن نگه دارید (مثلاً برای اثر مستی در `esx_optionalneeds`)، گرسنگی داخلی خودش خاموش می‌شود و HUD مقادیر `esx_status` را نشان می‌دهد. در آن حالت `esx_basicneeds` را هم نگه دارید و در `esx_status/config.lua` مقدار `Config.Display = false` بگذارید.
+
+## کارت سلاح
+
+- عکس اسلحه همان عکسی است که `ox_inventory` برای آن آیتم نشان می‌دهد (`web/images` یا مسیر `inventory:imagepath`)، پس برای اسلحه‌های اضافه‌شده هم فقط کافی است عکسشان در `ox_inventory` باشد.
+- عدد بزرگ تیرهای داخل خشاب است و عدد کوچک تیرهای داخل اینونتوری.
+
+## عکس‌ها
+
+آیکون‌ها در `html/img/icons/` و لوگو در `html/img/logo.png` هستند. برای عوض کردن، فایل را با همان اسم جایگزین کنید.
 
 ## مپ
 
@@ -108,7 +118,8 @@ TriggerEvent('esx_status:add', source, 'hunger', 200000)
 
 ## منابع
 
-- آیکون‌ها: [Lucide](https://lucide.dev) با مجوز ISC (`html/icons-LICENSE.txt`)
+- آیکون‌های رنگی `html/img/icons/`: فایل‌هایی که خودتان دادید، از [Icons8](https://icons8.com). استفاده‌ی رایگان از Icons8 معمولاً به ذکر منبع با لینک نیاز دارد؛ شرایط مجوزشان را ببینید.
+- بقیه‌ی آیکون‌ها: [Lucide](https://lucide.dev) با مجوز ISC (`html/icons-LICENSE.txt`)
 - فونت: [Vazirmatn](https://github.com/rastikerdar/vazirmatn) با مجوز OFL (`html/fonts/OFL.txt`)
 - مختصات مینی‌مپ مربعی: مقادیر رایج در جامعه‌ی FiveM (Dalrae)
 

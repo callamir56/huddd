@@ -56,7 +56,7 @@
             <button data-flag="underwater">Dive</button>
             <button data-flag="low">Low stats</button>
             <button data-flag="locked">Lock car</button>
-            <button data-flag="armed">Weapon</button>
+            <button data-action="weapon">Weapon</button>
             <button data-action="notify">Notify</button>
             <button data-action="progress">Progress</button>
             <button data-action="settings">Settings</button>
@@ -67,7 +67,7 @@
     <script>
     (async () => {
         const frame = document.getElementById('hud');
-        const flags = { driving: false, talking: false, radio: false, running: false, underwater: false, low: false, locked: false, armed: false };
+        const flags = { driving: false, talking: false, radio: false, running: false, underwater: false, low: false, locked: false };
         const car = { speed: 0, belt: false, fuel: 64 };
         let stamina = 100, oxygen = 100, lang = 'en', progressTimer = null, notifyIndex = 0, ready = false;
 
@@ -90,12 +90,21 @@
         };
         const colorKeys = ['accent', 'health', 'armor', 'hunger', 'thirst', 'stamina', 'oxygen', 'drunk', 'voice'];
         const defaults = {
-            units: config.units, card: true, info: true, location: true, lowOnly: false,
+            units: config.units, card: true, info: true, weapon: true, location: true, lowOnly: false,
             colors: Object.fromEntries(colorKeys.map((key) => [key, config[key]])),
         };
         let settings = { ...defaults, ...JSON.parse(localStorage.getItem('rs-hud-preview') || '{}') };
 
         const send = (action, data = {}) => frame.contentWindow.postMessage({ action, data }, '*');
+
+        // in game the pictures come from ox_inventory on the server; here from its GitHub repository
+        const gunImages = 'https://raw.githubusercontent.com/overextended/ox_inventory/main/web/images';
+        const guns = [
+            { name: 'Pistol', item: 'WEAPON_PISTOL', clip: 12, reserve: 48 },
+            { name: 'Assault Rifle', item: 'WEAPON_ASSAULTRIFLE', clip: 30, reserve: 120 },
+            { name: 'Knife', item: 'WEAPON_KNIFE' },
+        ];
+        let gun = -1; // the Weapon button goes through the guns, then puts them away
 
         function init() {
             send('init', {
@@ -108,6 +117,10 @@
         }
 
         const actions = {
+            weapon(button) {
+                gun = gun + 1 < guns.length ? gun + 1 : -1;
+                button.classList.toggle('on', gun >= 0);
+            },
             belt() {
                 if (!flags.driving) return;
                 car.belt = !car.belt;
@@ -162,7 +175,7 @@
             });
         });
         document.querySelectorAll('[data-action]').forEach((button) => {
-            button.addEventListener('click', () => actions[button.dataset.action]());
+            button.addEventListener('click', () => actions[button.dataset.action](button));
         });
         const onKey = (event) => {
             if (event.key.toLowerCase() === 'b') actions.belt();
@@ -190,7 +203,8 @@
             car.speed += (target - car.speed) * 0.06;
             send('location', { show: true, street: 'Vinewood Blvd / Alta St', zone: 'Downtown Vinewood', dir: 'NE' });
             send('info', { cash: 1500, bank: 25000, job: 'Police', grade: 'Officer' });
-            send('weapon', flags.armed ? { show: true, name: 'Pistol', clip: 12, reserve: 48 } : { show: false });
+            const held = guns[gun];
+            send('weapon', held ? { show: true, ...held, image: `${gunImages}/${held.item}.png` } : { show: false });
             if (!flags.driving) {
                 send('vehicle', { show: false });
                 return;
